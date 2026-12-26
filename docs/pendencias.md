@@ -74,7 +74,7 @@ O instalador já foi testado em um contêiner Debian 13 com systemd, sem recepto
 
 - [ ] Aumentar `version` em `pyproject.toml` a cada pacote novo.
 - [ ] Executar `packaging/test.sh`, que precisa de Docker ou Podman.
-- [ ] Escolher uma licença. Sem ela, outras pessoas podem ler o código, mas não têm permissão para reutilizá-lo.
+- [x] Escolher uma licença: MIT, em 2026-12-25.
 
 ## 5. Limpeza opcional
 

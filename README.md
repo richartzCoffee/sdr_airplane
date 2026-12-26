@@ -141,3 +141,7 @@ O botão **Receptor**, no topo, mostra se está tudo certo. Para o admin, ele ab
 Os planos estão em [docs/plan.md](docs/plan.md) e [docs/plan-2.md](docs/plan-2.md). O que falta está em [docs/pendencias.md](docs/pendencias.md). Os contratos entre os módulos estão em [docs/contracts.md](docs/contracts.md) e [docs/contracts-2.md](docs/contracts-2.md).
 
 `packaging/test.sh` confere o pacote em um Debian 13 limpo e precisa de Docker ou Podman.
+
+## Licença
+
+O código usa a [licença MIT](LICENSE). Os itens de terceiros mantêm as próprias licenças: Leaflet (`web/vendor/leaflet/LICENSE`), fontes da página (`web/vendor/fonts/`), mapas do OpenStreetMap e bases públicas.
