@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Radar ADS-B</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e5c900' d='M12 1.5c.9 0 1.5 1.2 1.5 2.8V9l8.5 5.2v2.2l-8.5-2.6v4.9l2.7 2v1.8L12 21.4l-4.2 1.1v-1.8l2.7-2v-4.9L2 16.4v-2.2L10.5 9V4.3c0-1.6.6-2.8 1.5-2.8z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/session.css">
+  <link rel="stylesheet" href="/static/history.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="stylesheet" href="/static/health.css">
+  <link rel="stylesheet" href="/static/alerts.css">
+  <script src="/static/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Radar ADS-B</h1>
+    <p class="receiver" id="receiver" data-tone="wait"><span class="dot" aria-hidden="true"></span><span id="receiver-text" role="status">Conectando…</span></p>
+    <p class="last-message" id="last-message"></p>
+    <button type="button" class="action menu-open" id="menu-open" aria-expanded="false" aria-controls="actions" hidden>Menu</button>
+    <div class="actions" id="actions">
+      <span class="record-info" id="record-info"></span>
+      <button type="button" class="action" id="record"><span class="record-dot" aria-hidden="true"></span><span id="record-text">Gravar</span></button>
+      <button type="button" class="action" id="recordings-open">Gravações</button>
+    </div>
+  </header>
+
+  <section class="player" id="player" aria-label="Reprodução da gravação" hidden>
+    <p class="player-when"><strong>Reprodução</strong> <span id="replay-time"></span></p>
+    <button type="button" class="action" id="play">Pausar</button>
+    <input type="range" id="seek" step="1" min="0" max="1" value="0" aria-label="Instante da gravação">
+    <span class="replay-progress" id="replay-progress"></span>
+    <label class="pace"><span>Velocidade</span>
+      <select id="speed">
+        <option value="1">1x</option>
+        <option value="5">5x</option>
+        <option value="10" selected>10x</option>
+        <option value="30">30x</option>
+        <option value="60">60x</option>
+        <option value="120">120x</option>
+      </select></label>
+    <button type="button" class="action" id="live">Voltar ao vivo</button>
+  </section>
+
+  <dialog class="recordings" id="recordings" aria-labelledby="recordings-title">
+    <div class="recordings-head">
+      <h2 id="recordings-title">Gravações</h2>
+      <button type="button" class="action" id="recordings-close">Fechar</button>
+    </div>
+    <p class="note" id="recordings-note" hidden></p>
+    <ul id="recordings-list"></ul>
+  </dialog>
+
+  <div class="notices" id="notices"></div>
+  <noscript><p class="notice" data-tone="error">Esta página precisa de JavaScript para mostrar o mapa.</p></noscript>
+
+  <div id="panels"></div>
+
+  <main class="layout" id="layout">
+    <section class="list-panel" id="list-panel" aria-label="Lista de aeronaves">
+      <div class="list-head">
+        <h2 id="count">Aeronaves</h2>
+        <button type="button" class="toggle" id="toggle" aria-expanded="false" aria-controls="list-body">Mostrar lista</button>
+      </div>
+      <div class="list-body" id="list-body">
+        <div class="tools">
+          <label class="field grow"><span>Buscar</span>
+            <input type="search" id="search" placeholder="Voo ou matrícula" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Ordenar por</span>
+            <select id="sort">
+              <option value="name">Indicativo</option>
+              <option value="alt">Altitude</option>
+              <option value="speed">Velocidade</option>
+              <option value="recent">Mais recente</option>
+              <option value="signal">Sinal</option>
+            </select></label>
+        </div>
+        <div class="scroll" id="scroll">
+          <ul class="rows" id="rows"></ul>
+          <p class="empty" id="empty">Aguardando dados do servidor…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-area" aria-label="Mapa">
+      <div id="map"></div>
+      <div class="map-note" id="map-note" hidden>
+        <p id="map-note-text"></p>
+        <button type="button" id="map-note-close">Entendi</button>
+      </div>
+    </section>
+
+    <aside class="detail" id="detail" aria-labelledby="detail-title" tabindex="-1" hidden></aside>
+  </main>
+</body>
+</html>

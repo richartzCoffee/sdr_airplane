@@ -1,0 +1,75 @@
+#!/bin/sh
+set -eu
+
+service=sdr-airplane.service
+user=sdr-airplane
+state=/var/lib/sdr-airplane/.readsb-before-install
+
+has_systemd() {
+  command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]
+}
+
+helper() {
+  if command -v deb-systemd-helper >/dev/null 2>&1; then
+    deb-systemd-helper "$@" >/dev/null 2>&1 || true
+  fi
+}
+
+case "${1:-}" in
+  configure) ;;
+  *) exit 0 ;;
+esac
+
+if ! getent group plugdev >/dev/null 2>&1; then
+  addgroup --system plugdev
+fi
+if ! getent passwd "$user" >/dev/null 2>&1; then
+  adduser --system --group --no-create-home --home /var/lib/sdr-airplane \
+    --shell /usr/sbin/nologin "$user"
+fi
+if ! id -nG "$user" | tr ' ' '\n' | grep -Fx plugdev >/dev/null 2>&1; then
+  adduser "$user" plugdev
+fi
+mkdir -p /var/lib/sdr-airplane
+chown "$user:$user" /var/lib/sdr-airplane
+chmod 0700 /var/lib/sdr-airplane
+
+echo "SDR Airplane instalado."
+address=$(hostname -I 2>/dev/null | awk '{print $1}')
+[ -n "$address" ] || address=localhost
+echo "Abra: http://$address:8080/"
+if code=$(runuser -u "$user" -- env PYTHONPATH=/usr/lib/sdr-airplane/src \
+  /usr/bin/python3 -m sdr_airplane --config /etc/sdr-airplane/config.toml codigo); then
+  case "$code" in
+    ????-????) echo "Código do primeiro acesso: $code" ;;
+    *) echo "$code" ;;
+  esac
+else
+  echo "Não foi possível obter o código de instalação." >&2
+fi
+
+if ! has_systemd; then
+  echo "systemd não está ativo; o serviço não foi iniciado."
+  exit 0
+fi
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+before=$(cat "$state" 2>/dev/null || printf new)
+if [ "$before" = off ]; then
+  echo "O serviço estava desligado e continua assim."
+  echo "Para ligar: sudo systemctl enable --now sdr-airplane.service"
+elif [ "$before" = existing ]; then
+  helper disable "$service"
+  echo "readsb.service já usava o receptor; o SDR Airplane não foi iniciado."
+  echo "Para trocar: sudo systemctl disable --now readsb.service"
+  echo "             sudo systemctl enable --now sdr-airplane.service"
+else
+  systemctl disable --now readsb.service >/dev/null 2>&1 || true
+  helper unmask "$service"
+  helper enable "$service"
+  if [ -n "${2:-}" ]; then
+    systemctl restart "$service" >/dev/null 2>&1 || systemctl start "$service" >/dev/null 2>&1 || true
+  else
+    systemctl start "$service" >/dev/null 2>&1 || true
+  fi
+fi

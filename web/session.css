@@ -1,0 +1,67 @@
+/* Entrada, primeiro acesso, troca de senha e conta atual. */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* acima dos controles do mapa */
+  display: grid;
+  overflow-y: auto;
+  padding: 16px;
+  background:
+    repeating-linear-gradient(0deg, #38e8ff0a 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 40%, #0f1c33, var(--sunken) 70%);
+}
+.gate-card { width: min(420px, 100%); margin: auto; padding: 24px; background: var(--surface); border: 1px solid var(--control); border-top: 3px solid var(--accent); }
+.gate-brand { color: var(--data); font-family: var(--mono); }
+.gate-title { margin: 2px 0 12px; color: var(--accent); font-size: 1.6rem; line-height: 1.2; }
+.gate-text { margin-bottom: 14px; overflow-wrap: anywhere; }
+.gate-card > .action { margin-top: 12px; }
+
+.gate-form { display: grid; gap: 14px; }
+.gate-field { display: grid; gap: 4px; }
+.gate-field label { font-weight: 600; }
+.gate-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--control);
+  border-radius: 0;
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: 16px; /* 16px evita o zoom do iOS */
+}
+.gate-field input[aria-invalid] { border-color: var(--error); }
+/* O preenchimento automático traria um fundo claro. */
+.gate-field input:autofill { box-shadow: inset 0 0 0 50px var(--selected); -webkit-text-fill-color: var(--ink); }
+.gate-hint { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.gate-reveal { display: flex; align-items: center; gap: 10px; min-height: 32px; width: fit-content; cursor: pointer; }
+.gate-reveal input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.gate-error { padding: 8px 12px; background: var(--error-bg); color: var(--error-ink); font-weight: 600; overflow-wrap: anywhere; }
+.gate-status { margin-bottom: 14px; padding: 8px 12px; border-left: 3px solid var(--data); background: var(--sunken); }
+.gate-submit {
+  min-height: 46px;
+  padding: 6px 16px;
+  border: 0;
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.gate-submit:hover { background: var(--ink); }
+.gate-submit:focus-visible { outline: 0; background: var(--data); } /* o recorte esconderia o contorno */
+.gate-submit[aria-disabled] { opacity: .6; cursor: progress; }
+
+.account { order: 9; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.account-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--accent); background: var(--surface); color: var(--ink); }
+.account-dialog::backdrop { background: #05070fcc; }
+.account-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.account-head h2 { min-width: 0; color: var(--accent); overflow-wrap: anywhere; }
+.account-head .action { flex: none; }
+.account-body { padding: 14px 16px 18px; }
+.account-body > .gate-error { margin-top: 12px; }
+.account-password { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.account-password h3 { margin: 0 0 12px; font-size: 1rem; }
+
+@media (max-width: 719px) {
+  .gate-card { padding: 18px 16px; }
+  .actions { flex-wrap: wrap; }
+}

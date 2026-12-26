@@ -1,0 +1,72 @@
+/* Painel do receptor: falhas, causas e ações. */
+
+.health-open[data-tone="warn"], .health-open[data-tone="error"] { border-color: var(--tone); color: var(--tone); }
+
+.health-panel {
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(82dvh, 760px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--ink);
+}
+.health-panel::backdrop { background: #0b111a8c; }
+.health-head, .health-actions, .health-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.health-head h2 { margin-right: auto; }
+.health-head .action, .health-actions .action, .health-confirm .action {
+  min-height: 38px;
+}
+.health-body { max-height: calc(min(82dvh, 760px) - 122px); overflow-y: auto; }
+.health-summary { margin: 14px 16px; font-weight: 650; }
+.health-summary[data-level="ok"] { color: var(--ok); }
+.health-summary[data-level="warning"] { color: var(--warn); }
+.health-summary[data-level="error"] { color: var(--error); }
+.health-note { padding: 14px 16px; color: var(--muted); }
+.health-error { color: var(--error); }
+.health-items { border-top: 1px solid var(--line); }
+.health-item { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.health-item-title { display: flex; align-items: baseline; gap: 7px; font-size: 1rem; }
+.health-level {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.health-item-title[data-level="ok"] .health-level { color: var(--ok); }
+.health-item-title[data-level="warning"] .health-level { color: var(--warn); }
+.health-item-title[data-level="error"] .health-level { color: var(--error); }
+.health-item-title[data-level="unknown"] .health-level { color: var(--muted); }
+.health-item-text { margin-top: 5px; font-weight: 600; }
+.health-detail { margin-top: 5px; color: var(--muted); overflow-wrap: anywhere; }
+.health-detail strong { color: var(--ink); }
+.health-failures { padding: 14px 16px; }
+.health-failures h3 { font-size: 1rem; }
+.health-failure-list { margin-top: 8px; }
+.health-failure { padding: 8px 0; border-top: 1px solid var(--line); }
+.health-failure p { margin-top: 3px; color: var(--muted); }
+.health-actions { border-top: 1px solid var(--line); border-bottom: 0; }
+.health-actions a { display: inline-flex; align-items: center; text-decoration: none; }
+.health-confirm { flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 0; }
+.health-confirm p { flex-basis: 100%; }
+
+@media (max-width: 719px) {
+  .health-panel { width: min(100vw - 12px, 680px); max-height: 88dvh; }
+  .health-head, .health-actions, .health-confirm { flex-wrap: wrap; padding: 10px 12px; }
+  .health-head h2 { flex: 1 0 100%; }
+  .health-head .action, .health-actions .action, .health-confirm .action { min-height: 44px; }
+  .health-body { max-height: calc(88dvh - 142px); }
+  .health-summary, .health-item, .health-failures, .health-note { margin-left: 12px; margin-right: 12px; padding-left: 0; padding-right: 0; }
+  .health-note { margin-top: 0; margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .health-panel { scroll-behavior: auto; }
+}

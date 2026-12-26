@@ -1,0 +1,38 @@
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Gravações brutas de SDR (arquivos muito grandes)
+*.iq
+*.cu8
+*.cs8
+*.cs16
+*.cf32
+
+# Bases públicas e cache do mapa (baixados localmente)
+/data/
+
+# Bancos de dados em qualquer pasta: contas, senhas, gravações e alertas
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.db
+# Exceção: base de teste, só com dados sintéticos
+!/tests/fixtures/recordings-v1.sqlite
+
+# Configuração local e artefatos
+/config.toml
+*.egg-info/
+.pytest_cache/
+.claude/worktrees/
+dist/

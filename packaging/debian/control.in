@@ -1,0 +1,9 @@
+Package: sdr-airplane
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: all
+Maintainer: SDR Airplane <noreply@localhost>
+Depends: python3 (>= 3.12), python3-aiohttp (>= 3.11), readsb, rtl-sdr, adduser
+Description: Radar ADS-B local para receptor RTL-SDR
+ Recepciona aeronaves com readsb e mostra o radar pela rede local.

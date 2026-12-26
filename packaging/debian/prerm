@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+has_systemd() {
+  command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]
+}
+
+case "${1:-}" in
+  remove|deconfigure|upgrade)
+    if has_systemd; then
+      systemctl stop sdr-airplane.service >/dev/null 2>&1 || true
+    fi
+    ;;
+esac

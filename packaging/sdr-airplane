@@ -1,0 +1,69 @@
+#!/bin/sh
+set -eu
+
+config=/etc/sdr-airplane/config.toml
+service=sdr-airplane.service
+
+value() {
+  awk -F= -v wanted="$1" '
+    /^\[server\][[:space:]]*$/ { server = 1; next }
+    /^\[/ { server = 0 }
+    server && $1 ~ "^[[:space:]]*" wanted "[[:space:]]*$" {
+      value = $2
+      sub(/[[:space:]]*#.*/, "", value)
+      gsub(/^[[:space:]\"]+|[[:space:]\"]+$/, "", value)
+      print value
+      exit
+    }
+  ' "$config" 2>/dev/null
+}
+
+status() {
+  host=$(value host || true)
+  port=$(value port || true)
+  [ -n "$host" ] || host=0.0.0.0
+  [ -n "$port" ] || port=8080
+  if [ "$host" = 0.0.0.0 ]; then
+    host=$(hostname -I 2>/dev/null | awk '{print $1}')
+    [ -n "$host" ] || host=localhost
+  fi
+  if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet "$service" >/dev/null 2>&1; then
+    echo "Serviço em execução."
+  else
+    echo "Serviço parado ou sem systemd ativo."
+  fi
+  echo "Abra: http://$host:$port/"
+}
+
+run_as_service_user() {
+  [ "$(id -u)" = 0 ] || {
+    echo "Este comando precisa de sudo." >&2
+    exit 1
+  }
+  exec runuser -u sdr-airplane -- env PYTHONPATH=/usr/lib/sdr-airplane/src \
+    /usr/bin/python3 -m sdr_airplane --config "$config" "$@"
+}
+
+case $# in
+  0)
+    status
+    ;;
+  1)
+    [ "$1" = codigo ] || {
+      echo "Uso: sdr-airplane [codigo | senha NOME]" >&2
+      exit 2
+    }
+    run_as_service_user codigo
+    ;;
+  2)
+    [ "$1" = senha ] || {
+      echo "Uso: sdr-airplane [codigo | senha NOME]" >&2
+      exit 2
+    }
+    run_as_service_user senha "$2"
+    ;;
+  *)
+    echo "Uso: sdr-airplane [codigo | senha NOME]" >&2
+    exit 2
+    ;;
+esac

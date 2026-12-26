@@ -1,0 +1,115 @@
+/* Pesquisa de passagens, trajeto, comparação e exportação. */
+.history-dialog { width: min(860px, calc(100vw - 32px)); height: calc(100dvh - 32px); max-width: none; max-height: none; padding: 0; border: 1px solid var(--accent); background: var(--surface); color: var(--ink); }
+.history-dialog[open] { display: flex; flex-direction: column; }
+.history-dialog::backdrop { background: #05070fcc; }
+.history-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.history-head h2 { min-width: 0; color: var(--accent); font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+.history-head .action { flex: none; }
+.history-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.history-note { padding: 10px 16px; color: var(--data); overflow-wrap: anywhere; }
+.history-note:empty { display: none; }
+
+/* .action pinta a borda no fundo e o miolo em ::before. */
+.history-dialog .history-primary { background: var(--accent); color: var(--surface); }
+.history-dialog .history-primary::before { background: var(--accent); }
+.history-dialog .history-primary:is(:hover, :focus-visible):not(:disabled) { background: var(--data); }
+.history-dialog .history-primary:is(:hover, :focus-visible):not(:disabled)::before { background: var(--data); }
+
+/* Filtros */
+.history-form { display: grid; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--sunken); }
+.history-first { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.history-first .field.grow { flex: 1 1 260px; }
+.history-first .field { flex: 0 1 190px; }
+.history-first .action { min-height: 36px; }
+.history-dates { display: flex; flex-wrap: wrap; gap: 10px; }
+.history-dates .field { flex: 1 1 200px; }
+.history-more summary { width: fit-content; padding: 6px 0; color: var(--data); cursor: pointer; }
+.history-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; padding-top: 4px; }
+.history-check { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.history-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* Resultados */
+.history-list[aria-busy] { opacity: .5; }
+.history-row { padding: 12px 16px; border-top: 1px solid var(--line); }
+.history-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.history-name { min-width: 0; font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.history-facts { overflow-wrap: anywhere; }
+.history-facts .note { margin-top: 0; }
+.history-when { color: var(--data); font-family: var(--mono); }
+.history-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.history-options { display: grid; gap: 10px; margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--sunken); overflow-wrap: anywhere; }
+.history-choice .note { margin-top: 2px; }
+.history-options .note:empty { display: none; }
+.history-foot { display: flex; justify-content: center; gap: 10px; padding: 14px 16px; }
+.history-foot:not(:has(button:not([hidden]))) { display: none; }
+.history-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--accent); background: var(--selected); }
+.history-bar p { flex: 1 1 200px; }
+
+/* Trajeto */
+.history-track { width: min(1280px, calc(100vw - 32px)); }
+.history-track > .action { align-self: flex-start; flex: none; margin: 0 16px 10px; }
+.history-track-content { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 330px; }
+.history-map { z-index: 0; min-height: 0; background: var(--map-bg); font: inherit; }
+.history-chart-area { grid-area: 2 / 1; padding: 8px 16px 6px; border-top: 1px solid var(--line); }
+.history-side { grid-area: 1 / 2 / 3 / 3; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; border-left: 1px solid var(--line); overflow-wrap: anywhere; }
+.history-side h3 { margin: 16px 0 6px; padding-left: 9px; border-left: 3px solid var(--accent); font-size: 1rem; }
+.history-card + .history-card { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.history-card .action { margin-top: 8px; }
+.history-card .history-swatch { margin-right: 8px; }
+.history-values { color: var(--data); font-family: var(--mono); }
+.history-readout { min-height: 1.4em; color: var(--data); font-family: var(--mono); }
+.history-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 10px; font-size: .9rem; }
+.history-legend li { display: flex; align-items: center; gap: 8px; }
+.history-legend li:has(.history-gap) { grid-column: 1 / -1; }
+.history-swatch { flex: none; width: 44px; height: 10px; }
+.history-legend .history-swatch { width: 28px; }
+.history-swatch path { stroke: var(--track, var(--alt)); stroke-width: 3; }
+.history-swatch .history-gap { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+
+/* Uma cor e um traço por passagem: conferidas para daltonismo no fundo escuro. */
+.history-n1 { --track: #2b9fdc; }
+.history-n2 { --track: #cc8f00; }
+.history-n3 { --track: #6f8dff; }
+.history-n4 { --track: #2fa862; }
+.history-n5 { --track: #d95fa8; }
+.history-n6 { --track: #e8633a; }
+.history-n7 { --track: #25a08f; }
+.history-n8 { --track: #a37bff; }
+.history-n9 { --track: #8f9e1c; }
+.history-n10 { --track: #e05575; }
+
+.history-map .history-line { stroke: var(--track, var(--alt)); }
+.history-map .history-gap { stroke: var(--ink); }
+.history-flag-marker { display: grid; place-items: center; }
+.history-flag { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border: 2px solid var(--track, var(--accent)); background: var(--sunken); color: var(--ink); font: 600 12px/1 "Chakra Petch", system-ui, sans-serif; white-space: nowrap; }
+.history-flag.start { border-radius: 10px; }
+/* Abaixo do ponto: a aeronave do gráfico começa ali. */
+.history-flag-marker .history-flag.start:not([class*="history-n"]) { transform: translateY(26px); }
+.history-cursor .plane[class*="history-n"] { --alt: var(--track); }
+
+.history-chart { margin-top: 6px; touch-action: pan-y; cursor: crosshair; overflow: hidden; }
+.history-chart svg { display: block; }
+.history-chart text { fill: var(--muted); font: 12px var(--mono); }
+.history-chart .history-chart-title { fill: var(--ink); font: 600 13px "Chakra Petch", system-ui, sans-serif; }
+.history-chart-grid { stroke: var(--line); }
+.history-chart-line { fill: none; stroke: var(--track, var(--data)); stroke-width: 2; stroke-linejoin: round; }
+.history-chart-line:not([stroke-dasharray]) { stroke-linecap: round; }
+.history-chart-cursor { stroke: var(--accent); stroke-width: 1.5; }
+
+@media (max-width: 899px) {
+  .history-track-content { display: block; overflow-y: auto; }
+  .history-map { height: 46dvh; }
+  .history-side { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+}
+
+@media (max-width: 719px) {
+  .history-dialog { width: 100vw; height: 100dvh; margin: 0; border-width: 1px 0 0; }
+  .history-head, .history-form, .history-row, .history-side, .history-chart-area { padding-inline: 12px; }
+  .history-first .field, .history-first .action { flex: 1 1 120px; }
+  .history-first .action { min-height: 44px; }
+  .history-grid { grid-template-columns: minmax(0, 1fr); }
+  .history-check { min-height: 44px; }
+  .history-more summary { padding: 11px 0; }
+  .history-row .history-primary { flex: 1 1 100%; }
+  .history-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}

@@ -1,0 +1,25 @@
+# Copie para config.toml (ignorado pelo git) e ajuste.
+[server]
+# "0.0.0.0": aparelhos da mesma rede e do Tailscale podem ver o radar. "127.0.0.1": só este computador.
+host = "0.0.0.0"
+port = 8080
+
+[receiver]
+readsb_path = "readsb"
+# Ganho em dB. "-10" usa o controle do próprio sintonizador. Evite "auto": não recebeu nada no V4.
+gain = "49.6"
+
+[tiles]
+# false: usa somente as imagens já salvas no PC.
+enabled = true
+# Opcional: e-mail ou URL enviado junto com o nome do programa.
+contact = ""
+upstream = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+max_bytes = 2000000000
+
+[enrich]
+adsbdb_enabled = true
+
+[recording]
+# true: começa a gravar assim que o programa inicia.
+auto = false

@@ -1,0 +1,24 @@
+# Configuração do serviço instalado. Não guarde senhas neste arquivo.
+[paths]
+data = "/var/lib/sdr-airplane"
+runtime = "/run/sdr-airplane"
+
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[receiver]
+readsb_path = "readsb"
+gain = "49.6"
+
+[tiles]
+enabled = true
+contact = ""
+upstream = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+max_bytes = 2000000000
+
+[enrich]
+adsbdb_enabled = true
+
+[recording]
+auto = false

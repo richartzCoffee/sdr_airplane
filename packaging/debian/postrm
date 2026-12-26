@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+has_systemd() {
+  command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]
+}
+
+helper() {
+  if command -v deb-systemd-helper >/dev/null 2>&1; then
+    deb-systemd-helper "$@" >/dev/null 2>&1 || true
+  fi
+}
+
+case "${1:-}" in
+  remove)
+    helper disable sdr-airplane.service
+    if has_systemd; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+  purge)
+    helper purge sdr-airplane.service
+    rm -rf /var/lib/sdr-airplane /etc/sdr-airplane
+    if getent passwd sdr-airplane >/dev/null 2>&1; then
+      deluser --system sdr-airplane >/dev/null 2>&1 || true
+    fi
+    if getent group sdr-airplane >/dev/null 2>&1; then
+      delgroup --system sdr-airplane >/dev/null 2>&1 || true
+    fi
+    if has_systemd; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+esac

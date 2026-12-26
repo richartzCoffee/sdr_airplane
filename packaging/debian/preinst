@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+state=/var/lib/sdr-airplane/.readsb-before-install
+
+case "${1:-}" in
+  install|upgrade)
+    mkdir -p /var/lib/sdr-airplane
+    chmod 700 /var/lib/sdr-airplane
+    if command -v systemctl >/dev/null 2>&1 && {
+      systemctl is-active --quiet readsb.service || systemctl is-enabled --quiet readsb.service
+    }; then
+      printf '%s\n' existing > "$state"
+    elif [ "$1" = upgrade ] && command -v systemctl >/dev/null 2>&1 && \
+      systemctl is-enabled sdr-airplane.service 2>/dev/null | grep -Eqx 'disabled|masked'; then
+      printf '%s\n' off > "$state"
+    else
+      printf '%s\n' new > "$state"
+    fi
+    chmod 600 "$state"
+    ;;
+esac
